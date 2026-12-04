@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Log in · Section Platform{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-7 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-1">Log in</h1>
+        <p class="text-muted small">Weekly materials, assignments and quizzes for your courses.</p>
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label" for="email">Email</label>
+            <input class="form-control" id="email" name="email" type="email" required autofocus>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="password">Password</label>
+            <input class="form-control" id="password" name="password" type="password" required>
+          </div>
+          <button class="btn btn-primary w-100">Log in</button>
+        </form>
+      </div>
+    </div>
+    <div class="card mt-3 bg-light border-0">
+      <div class="card-body small text-muted py-2 px-3">
+        <strong>Demo accounts</strong> (password <code>1234</code>):<br>
+        <strong>Admin:</strong> <code>admin@demo.com</code><br>
+        <strong>TA 1 (2 courses):</strong> <code>ta1@demo.com</code> (Software Eng, Network)<br>
+        <strong>TA 2 (2 courses):</strong> <code>ta2@demo.com</code> (Computer Arch, Operational Res)<br>
+        <strong>Student 1 (4 courses):</strong> <code>student1@demo.com</code><br>
+        <strong>Student 2 (3 courses):</strong> <code>student2@demo.com</code><br>
+        <strong>Student 3 (0 courses):</strong> <code>student3@demo.com</code>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ section.name }} · Section Platform{% endblock %}
+{% block content %}
+<a class="small" href="{{ url_for('home') }}">&larr; All courses</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center mt-2 mb-3 gap-2">
+  <div>
+    <h1 class="h4 mb-0">{{ section.name }}</h1>
+    <div class="text-muted small">{{ section.course_code }} · {{ section.semester }}</div>
+  </div>
+  {% if user.is_ta %}
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary btn-sm" href="{{ url_for('publish_material', section_id=section.id) }}">Publish materials</a>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('create_assignment', section_id=section.id) }}">Create assignment</a>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('announce_quiz', section_id=section.id) }}">Announce quiz</a>
+  </div>
+  {% endif %}
+</div>
+
+{# UC-03 + UC-09: Upcoming quizzes #}
+{% for q in upcoming_quizzes %}
+<div class="quiz-alert p-3 rounded mb-3 d-flex flex-wrap justify-content-between align-items-start gap-2" role="alert">
+  <div>
+    <div class="fw-semibold">Quiz on {{ q.quiz_date.strftime('%A, %d %B %Y') }}</div>
+    <div>Topics: {{ q.topics }}</div>
+  </div>
+  {% if user.is_ta %}
+  <div class="d-flex gap-1">
+    <a class="btn btn-outline-dark btn-sm" href="{{ url_for('edit_quiz', section_id=section.id, quiz_id=q.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('delete_quiz', section_id=section.id, quiz_id=q.id) }}" onsubmit="return confirm('Delete this quiz?');">
+      <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endfor %}
+
+{# Past quizzes: also editable & deletable by TA anytime #}
+{% if user.is_ta and past_quizzes %}
+<div class="mb-3">
+  {% for pq in past_quizzes %}
+  <div class="alert alert-secondary py-2 px-3 mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+    <div>
+      <strong>Past Quiz ({{ pq.quiz_date.strftime('%d %b %Y') }}):</strong> {{ pq.topics }}
+    </div>
+    <div class="d-flex gap-1">
+      <a class="btn btn-outline-dark btn-sm py-0 px-2" href="{{ url_for('edit_quiz', section_id=section.id, quiz_id=pq.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('delete_quiz', section_id=section.id, quiz_id=pq.id) }}" onsubmit="return confirm('Delete this past quiz?');">
+        <button class="btn btn-outline-danger btn-sm py-0 px-2" type="submit">Delete</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{# UC-02 + UC-07 + UC-08: Weekly Materials & Assignments #}
+{% if not by_week %}
+  <div class="alert alert-secondary">No materials yet.</div>
+{% endif %}
+{% for week, mat, asg in by_week %}
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <div class="week-label mb-2">Week {{ week }}</div>
+
+    <div class="d-flex justify-content-between align-items-center mb-1">
+      <h2 class="h6 mb-0">Materials</h2>
+      {% if user.is_ta and mat %}
+      <div class="d-flex gap-1">
+        <a class="btn btn-outline-primary btn-sm py-0 px-2" href="{{ url_for('edit_material', section_id=section.id, material_id=mat.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('delete_material', section_id=section.id, material_id=mat.id) }}" onsubmit="return confirm('Delete all materials for Week {{ week }}?');">
+          <button class="btn btn-outline-danger btn-sm py-0 px-2" type="submit">Delete</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+    {% if mat %}
+      <ul class="mb-3">
+        {% for it in mat.items %}
+          <li>
+            {% if it.type == 'LINK' %}
+              <a href="{{ it.url_or_path }}" target="_blank" rel="noopener">{{ it.title }}</a>
+            {% else %}
+              <a href="{{ url_for('download', item_id=it.id) }}">{{ it.title }}</a> <span class="text-muted small">(file)</span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted small">No materials yet.</p>
+    {% endif %}
+
+    <div class="d-flex justify-content-between align-items-center mb-1">
+      <h2 class="h6 mb-0">Assignment</h2>
+      {% if user.is_ta and asg %}
+      <div class="d-flex gap-1">
+        <a class="btn btn-outline-primary btn-sm py-0 px-2" href="{{ url_for('edit_assignment', section_id=section.id, assignment_id=asg.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('delete_assignment', section_id=section.id, assignment_id=asg.id) }}" onsubmit="return confirm('Delete assignment for Week {{ week }}?');">
+          <button class="btn btn-outline-danger btn-sm py-0 px-2" type="submit">Delete</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+    {% if asg %}
+      <p class="mb-1">{{ asg.description }}</p>
+      <p class="mb-1 small"><strong>Due:</strong> {{ asg.due_date.strftime('%a %d %b %Y, %H:%M') }}
+        {% if asg.is_overdue() %}<span class="badge text-bg-secondary">Past due</span>{% endif %}</p>
+      <p class="mb-0 small"><strong>How to submit:</strong> {{ asg.submission_guidelines }}</p>
+    {% else %}
+      <p class="text-muted small mb-0">No assignment for this week.</p>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

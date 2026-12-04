@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard · Section Platform{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h4 mb-0">Admin Dashboard</h1>
+    <div class="text-muted small">Create and manage TAs, Students, credentials, and courses.</div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  {# 1. Add New TA or Student #}
+  <div class="col-12 col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6 fw-semibold mb-3">Add New TA or Student</h2>
+        <form method="post" action="{{ url_for('admin_create_user') }}">
+          <div class="row g-2 mb-2">
+            <div class="col-12 col-md-4">
+              <label class="form-label small mb-1">Role</label>
+              <select class="form-select form-select-sm" name="role" required>
+                <option value="STUDENT">Student</option>
+                <option value="TA">Teaching Assistant (TA)</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-8">
+              <label class="form-label small mb-1">Full Name</label>
+              <input class="form-control form-control-sm" name="full_name" placeholder="e.g. Youssef Adel" required>
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-12 col-md-7">
+              <label class="form-label small mb-1">Email (Login ID)</label>
+              <input class="form-control form-control-sm" name="email" type="email" placeholder="e.g. student4@demo.com" required>
+            </div>
+            <div class="col-12 col-md-5">
+              <label class="form-label small mb-1">Password</label>
+              <input class="form-control form-control-sm" name="password" type="text" placeholder="e.g. 1234" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small mb-1">Assign / Enroll Courses</label>
+            <div class="d-flex flex-wrap gap-3 border rounded p-2 bg-light">
+              {% for s in sections %}
+              <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" name="section_ids" value="{{ s.id }}" id="new_u_sec_{{ s.id }}">
+                <label class="form-check-label small" for="new_u_sec_{{ s.id }}">{{ s.name }} ({{ s.course_code }})</label>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm">Create Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {# 2. Add New Course (Section) #}
+  <div class="col-12 col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6 fw-semibold mb-3">Add New Course (Section)</h2>
+        <form method="post" action="{{ url_for('admin_create_section') }}">
+          <div class="mb-2">
+            <label class="form-label small mb-1">Course Name</label>
+            <input class="form-control form-control-sm" name="name" placeholder="e.g. Artificial Intelligence" required>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small mb-1">Course Code</label>
+              <input class="form-control form-control-sm" name="course_code" placeholder="e.g. CS305" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small mb-1">Semester</label>
+              <input class="form-control form-control-sm" name="semester" value="Fall 2026" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small mb-1">Assign TAs <span class="text-muted">(optional)</span></label>
+            <div class="d-flex flex-wrap gap-3 border rounded p-2 bg-light">
+              {% for ta in tas %}
+              <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" name="ta_ids" value="{{ ta.id }}" id="new_sec_ta_{{ ta.id }}">
+                <label class="form-check-label small" for="new_sec_ta_{{ ta.id }}">{{ ta.full_name }}</label>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm">Add Course</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# 3. Courses List (Manage & Delete Courses) #}
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h2 class="h5 mb-3">Courses / Sections ({{ sections|length }})</h2>
+    {% if not sections %}
+      <p class="text-muted small mb-0">No courses available.</p>
+    {% else %}
+    <div class="row g-3">
+      {% for s in sections %}
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="border rounded p-3 h-100 bg-white d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-start mb-1">
+              <h3 class="h6 mb-0 fw-bold">{{ s.name }}</h3>
+              <span class="badge text-bg-light border text-dark">{{ s.course_code }}</span>
+            </div>
+            <div class="text-muted small mb-2">{{ s.semester }}</div>
+            <div class="small mb-1">
+              <strong>TAs:</strong>
+              {% if s.tas %}{{ s.tas | map(attribute='full_name') | join(', ') }}{% else %}<span class="text-muted">None</span>{% endif %}
+            </div>
+            <div class="small mb-3"><strong>Enrolled Students:</strong> {{ s.students|length }}</div>
+          </div>
+          <div class="pt-2 border-top">
+            <form method="post" action="{{ url_for('admin_delete_section', section_id=s.id) }}" onsubmit="return confirm('Delete course {{ s.name }} and all its materials, assignments, and quizzes?');">
+              <button class="btn btn-outline-danger btn-sm w-100" type="submit">Delete Course</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{# 4. Teaching Assistants List #}
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h2 class="h5 mb-3">Teaching Assistants ({{ tas|length }})</h2>
+    <div class="row g-3">
+      {% for ta in tas %}
+      <div class="col-12 col-md-6">
+        <div class="border rounded p-3 h-100 bg-white d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h3 class="h6 mb-0 fw-bold">{{ ta.full_name }}</h3>
+              <span class="badge text-bg-dark">TA</span>
+            </div>
+            <div class="small mb-1"><strong>Email:</strong> <code>{{ ta.email }}</code></div>
+            <div class="small mb-2"><strong>Password:</strong> <code>{{ ta.plain_password }}</code></div>
+            <div class="small mb-3">
+              <strong>Assigned Courses:</strong>
+              {% if ta.assigned_sections %}
+                <div class="mt-1 d-flex flex-wrap gap-1">
+                  {% for s in ta.assigned_sections %}
+                    <span class="badge text-bg-light border text-dark">{{ s.name }} ({{ s.course_code }})</span>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <span class="text-muted">None</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="d-flex gap-2 pt-2 border-top">
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_edit_user', user_id=ta.id) }}">Edit Info / Courses</a>
+            <form method="post" action="{{ url_for('admin_delete_user', user_id=ta.id) }}" onsubmit="return confirm('Delete TA {{ ta.full_name }}?');">
+              <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{# 5. Students List (Name + Email + Password + Enrolled Courses + Edit/Delete) #}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h2 class="h5 mb-3">Students ({{ students|length }})</h2>
+    <div class="row g-3">
+      {% for stu in students %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="border rounded p-3 h-100 bg-white d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h3 class="h6 mb-0 fw-bold">{{ stu.full_name }}</h3>
+              <span class="badge text-bg-secondary">Student</span>
+            </div>
+            <div class="small mb-1"><strong>Email:</strong> <code>{{ stu.email }}</code></div>
+            <div class="small mb-2"><strong>Password:</strong> <code>{{ stu.plain_password }}</code></div>
+            <div class="small mb-3">
+              <strong>Enrolled Courses ({{ stu.enrolled_sections|length }}):</strong>
+              {% if stu.enrolled_sections %}
+                <div class="mt-1 d-flex flex-wrap gap-1">
+                  {% for s in stu.enrolled_sections %}
+                    <span class="badge text-bg-light border text-dark">{{ s.name }}</span>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <span class="text-muted">Not enrolled in any courses</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="d-flex gap-2 pt-2 border-top">
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_edit_user', user_id=stu.id) }}">Edit Info / Courses</a>
+            <form method="post" action="{{ url_for('admin_delete_user', user_id=stu.id) }}" onsubmit="return confirm('Delete Student {{ stu.full_name }}?');">
+              <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

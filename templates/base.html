@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Section Platform{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root { --ink:#1f2a37; --teal:#0f766e; --paper:#f6f7f5; --amber:#fff4d6; --amber-line:#e0a800; }
+    body { background:var(--paper); color:var(--ink); }
+    .navbar { background:var(--teal); }
+    .navbar .navbar-brand, .navbar .nav-link, .navbar .navbar-text { color:#fff !important; }
+    .btn-primary { background:var(--teal); border-color:var(--teal); }
+    .btn-primary:hover { background:#0b5c56; border-color:#0b5c56; }
+    .quiz-alert { background:var(--amber); border-left:6px solid var(--amber-line); }
+    .week-label { font-weight:600; color:var(--teal); }
+    .card { border-color:#dfe3df; }
+    a { color:var(--teal); }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand mb-4">
+  <div class="container">
+    <a class="navbar-brand fw-semibold" href="{{ url_for('home') }}">Section Platform</a>
+    {% if user %}
+    <div class="ms-auto d-flex align-items-center gap-3">
+      <span class="navbar-text small">{{ user.full_name }} ({{ 'Admin' if user.is_admin else ('TA' if user.is_ta else 'Student') }})</span>
+      <a class="nav-link" href="{{ url_for('logout') }}">Log out</a>
+    </div>
+    {% endif %}
+  </div>
+</nav>
+<main class="container pb-5">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} py-2">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

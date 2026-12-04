@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="small" href="{{ url_for('section_page', section_id=section.id) }}">&larr; {{ section.name }}</a>
+<h1 class="h4 mt-2 mb-3">Publish materials</h1>
+<form method="post" enctype="multipart/form-data" class="card shadow-sm"><div class="card-body">
+  <div class="mb-3" style="max-width:160px">
+    <label class="form-label" for="week">Week</label>
+    <input class="form-control" id="week" name="week" type="number" min="1" max="20" value="{{ form.get('week','') }}" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="files">Files</label>
+    <input class="form-control" id="files" name="files" type="file" multiple>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="links">Links <span class="text-muted small">(one per line)</span></label>
+    <textarea class="form-control" id="links" name="links" rows="3" placeholder="https://github.com/...">{{ form.get('links','') }}</textarea>
+  </div>
+  <button class="btn btn-primary">Publish</button>
+</div></form>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4 mb-3">{{ 'Your assigned courses' if user.is_ta else 'My enrolled courses' }}</h1>
+{% if not cards %}
+  <div class="alert alert-secondary">
+    {{ 'You have no assigned courses yet.' if user.is_ta else 'You are not enrolled in any courses yet.' }}
+  </div>
+{% endif %}
+<div class="row g-3">
+  {% for s, q in cards %}
+  <div class="col-12 col-md-6">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">{{ s.name }}</h2>
+        <div class="text-muted small mb-2">{{ s.course_code }} · {{ s.semester }}</div>
+        {% if q %}
+          <div class="quiz-alert p-2 small mb-3">Quiz on <strong>{{ q.quiz_date.strftime('%a %d %b') }}</strong></div>
+        {% endif %}
+        <a class="btn btn-primary btn-sm" href="{{ url_for('section_page', section_id=s.id) }}">Open section</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
